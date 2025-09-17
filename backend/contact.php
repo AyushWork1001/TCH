@@ -1,50 +1,63 @@
 <?php
-// Only accept POST requests
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
+// Make sure to include the PHPMailer library files
+// If using Composer, you would include the autoloader.
+// require 'vendor/autoload.php';
 
-    // Get and sanitize form data
-    $name  = isset($_POST['name']) ? htmlspecialchars(trim($_POST['name'])) : '';
-    $email = isset($_POST['email']) ? htmlspecialchars(trim($_POST['email'])) : '';
-    $phone = isset($_POST['phone']) ? htmlspecialchars(trim($_POST['phone'])) : '';
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
 
-    // Validate required fields
-    if (empty($name) || empty($phone)) {
-        echo "Please fill in all required fields.";
-        exit;
-    }
+// Assuming you have downloaded the PHPMailer files and placed them in a 'PHPMailer' folder
+require 'PHPMailer/src/Exception.php';
+require 'PHPMailer/src/PHPMailer.php';
+require 'PHPMailer/src/SMTP.php';
 
-    // Recipient email
-    $to = "ayush.dahiwale95@gmail.com";
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
 
-    // Subject
-    $subject = "New Contact Form Submission";
+// Get the form data from the POST request
+$data = json_decode(file_get_contents("php://input"));
 
-    // Email body
-    $body = "You have a new contact form submission:\n\n";
-    $body .= "Name: $name\n";
-    $body .= "Phone: $phone\n";
+// Extract data from the JSON body
+$name = isset($data->name) ? $data->name : '';
+$email = isset($data->email) ? $data->email : '';
+$phone = isset($data->phone) ? $data->phone : '';
+
+// Create a new PHPMailer instance
+$mail = new PHPMailer(true);
+
+try {
+    // Server settings
+    $mail->isSMTP();
+    $mail->Host       = 'smtp.gmail.com'; // Use Google's SMTP server
+    $mail->SMTPAuth   = true;
+    $mail->Username   = 'ayush.work1001@gmail.com'; // SMTP username
+    $mail->Password   = 'lttcllcwyhlelgek';   // SMTP password
+    $mail->SMTPSecure = 'tls'; // Use TLS encryption
+    $mail->Port       = 587; // The port for TLS
+
+    // Recipients
+    $mail->setFrom('ayush.work1001@gmail.com', 'TCH Admin');
+    $mail->addAddress('ayush.work1001@gmail.com'); // The recipient email
+
+    // Content
+    $mail->isHTML(true);
 
     if (!empty($email)) {
-        $body .= "Email: $email\n";
-    }
-
-    // From header: use user email if provided, else fallback
-    $from = !empty($email) ? $email : "no-reply@marketing.tch.digital";
-    $headers = "From: $from\r\n";
-
-    // Optional: set Reply-To only if user provided email
-    if (!empty($email)) {
-        $headers .= "Reply-To: $email\r\n";
-    }
-
-    // Send email
-    if (mail($to, $subject, $body, $headers)) {
-        echo "Thank you! Your message has been sent.";
+        $mail->Subject = "New Form Submission from " . $name;
+        $mail->Body = "<h2>Full Contact Details</h2>"
+                    . "<p><strong>Name:</strong> " . htmlspecialchars($name) . "</p>"
+                    . "<p><strong>Email:</strong> " . htmlspecialchars($email) . "</p>"
+                    . "<p><strong>Phone:</strong> " . htmlspecialchars($phone) . "</p>";
     } else {
-        echo "Sorry, something went wrong. Please try again later.";
+        $mail->Subject = "New Form Submission from " . $name;
+        $mail->Body = "<h2>Basic Contact Details</h2>"
+                    . "<p><strong>Name:</strong> " . htmlspecialchars($name) . "</p>"
+                    . "<p><strong>Phone:</strong> " . htmlspecialchars($phone) . "</p>";
     }
 
-} else {
-    echo "Invalid request.";
+    $mail->send();
+    echo json_encode(["message" => "Email sent successfully!"]);
+} catch (Exception $e) {
+    http_response_code(500);
+    echo json_encode(["message" => "Failed to send email. Mailer Error: {$mail->ErrorInfo}"]);
 }
-?>

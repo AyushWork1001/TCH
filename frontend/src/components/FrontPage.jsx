@@ -7,33 +7,37 @@ const FrontPage = () => {
     phone: "",
   });
 
-  const [submitted, setSubmitted] = useState(false); // track submit status
+  const [submitted, setSubmitted] = useState(false);
 
-  // Handle input changes
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true); // disable button & inputs, change text
+    setSubmitted(true);
 
     try {
-      // Send form data to PHP backend
-      await fetch("/contact.php", {
+      // The API endpoint has been updated to point to your new PHP file on cPanel
+      const response = await fetch("https://marketing.tch.digital/contact.php", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams(formData),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
       });
+
+      if (response.ok) {
+        console.log("Email sent successfully!");
+      } else {
+        console.error("Failed to send email.");
+      }
     } catch (error) {
       console.error("Error:", error);
     }
 
-    // Reset form fields
     setFormData({ name: "", email: "", phone: "" });
 
-    // Re-enable button and inputs after 4 seconds
     setTimeout(() => {
       setSubmitted(false);
     }, 4000);
@@ -68,7 +72,7 @@ const FrontPage = () => {
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  disabled={submitted} // disable during 4 sec
+                  disabled={submitted}
                 />
               </div>
               <div className="mb-4">
@@ -84,7 +88,7 @@ const FrontPage = () => {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  disabled={submitted} // disable during 4 sec
+                  disabled={submitted}
                 />
               </div>
               <div className="mb-6">
@@ -100,12 +104,12 @@ const FrontPage = () => {
                   value={formData.phone}
                   onChange={handleChange}
                   required
-                  disabled={submitted} // disable during 4 sec
+                  disabled={submitted}
                 />
               </div>
               <button
                 type="submit"
-                disabled={submitted} // disable during 4 sec
+                disabled={submitted}
                 className={`w-full font-bold py-3 px-4 rounded-md transition duration-300 ${
                   submitted
                     ? "bg-gray-400 cursor-not-allowed"

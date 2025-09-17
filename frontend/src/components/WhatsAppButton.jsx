@@ -4,7 +4,7 @@ const WhatsAppButton = () => {
   return (
     <a 
       href="https://wa.me/919769877615" 
-      className="fixed  bottom-16 md:bottom-20 right-4 z-50 flex items-center justify-center bg-white rounded-full shadow-lg transition-transform transform hover:scale-110"
+      className="fixed  bottom-4 md:bottom-5 left-4 md:left-4 z-50 flex items-center justify-center bg-white rounded-full shadow-lg transition-transform transform hover:scale-110"
       target="_blank"
       rel="noopener noreferrer"
     >

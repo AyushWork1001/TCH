@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 const PopupForm = ({ isOpen, onClose }) => {
   const [formData, setFormData] = useState({ name: '', phone: '' });
-  const [submitted, setSubmitted] = useState(false); // track if form is submitted
+  const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
@@ -12,25 +12,33 @@ const PopupForm = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true); // disable button and change text
+    setSubmitted(true);
 
     try {
-      // Send to PHP backend (optional)
-      await fetch('/contact.php', {
+      // Updated fetch call to send JSON to the PHP backend
+      const response = await fetch('https://marketing.tch.digital/contact.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams(formData),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
       });
+
+      if (response.ok) {
+        console.log('Popup form submitted successfully!');
+      } else {
+        console.error('Failed to submit popup form.');
+      }
     } catch (error) {
       console.error(error);
     }
 
-    // Reset form (optional) and auto-close popup after 2 seconds
+    // Reset form and auto-close popup
     setFormData({ name: '', phone: '' });
     setTimeout(() => {
       setSubmitted(false);
       onClose();
-    }, 2000);
+    }, 1000);
   };
 
   return (
