@@ -33,15 +33,7 @@ const ProcessAndTeamComponent = () => {
         </div>
       </div>
 
-      {/* OUR TEAM Section */}
-      {/* <div className='container mx-auto px-6 max-w-6xl'>
-        <h2 className="text-4xl md:text-6xl font-extrabold uppercase tracking-wide mb-10 text-center md:text-left">
-          OUR TEAM
-        </h2>
-        <p className="text-xl md:text-2xl text-gray-700">
-          We Are A Team of 25+ Print & Digital Professionals
-        </p>
-      </div> */}
+
     </div>
   );
 };
